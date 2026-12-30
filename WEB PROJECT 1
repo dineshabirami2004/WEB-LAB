@@ -1,0 +1,845 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>II BSC IT - Class Timetable</title>
+
+<!-- PDF Download Library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<style>
+
+/* GENERAL DESIGN */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f5fa;
+    margin: 0;
+    padding: 20px;
+    color: #292d3e;
+    transition: 0.3s;
+}
+
+.container {
+    max-width: 1400px;
+    margin: auto;
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+}
+
+/* HEADER */
+
+.college-header {
+    text-align: center;
+    border-bottom: 3px solid #5941a9;
+    padding-bottom: 15px;
+    margin-bottom: 20px;
+}
+
+.college-header h1 {
+    color: #49338f;
+    font-size: 25px;
+    margin: 5px;
+}
+
+.college-header h3 {
+    color: #555;
+    margin: 8px;
+}
+
+.college-header p {
+    color: #777;
+    margin: 5px;
+}
+
+/* COURSE DETAILS */
+
+.details {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    background: #f0edff;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-weight: bold;
+}
+
+/* HEADINGS */
+
+h2 {
+    text-align: center;
+    color: #49338f;
+    margin: 20px 0;
+}
+
+/* TABLE */
+
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    min-width: 1000px;
+    border-collapse: collapse;
+    text-align: center;
+}
+
+th, td {
+    border: 1px solid #d5d0e8;
+    padding: 13px 9px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+th {
+    background: #5941a9;
+    color: white;
+}
+
+.day {
+    background: #e9e3ff;
+    color: #49338f;
+}
+
+/* SUBJECT COLOURS */
+
+.os {
+    background: #dceeff;
+    color: #15558a;
+}
+
+.tamil {
+    background: #ffe8e8;
+    color: #a52a2a;
+}
+
+.english {
+    background: #fff0d6;
+    color: #9b5b00;
+}
+
+.web {
+    background: #e4f7e8;
+    color: #23743b;
+}
+
+.web-lab {
+    background: #c9f0d2;
+    color: #145d2b;
+}
+
+.linux {
+    background: #eee3ff;
+    color: #6334a0;
+}
+
+.linux-lab {
+    background: #e2dcff;
+    color: #49338f;
+}
+
+.iot {
+    background: #d9f6f5;
+    color: #087c78;
+}
+
+.vac {
+    background: #ffe5f3;
+    color: #a52b70;
+}
+
+/* BREAKS */
+
+.break {
+    background: #f1f1f1;
+    color: #555;
+    font-style: italic;
+}
+
+.lunch {
+    background: #fff4c9;
+    color: #856400;
+    font-style: italic;
+}
+
+.relax {
+    background: #e7f3ff;
+    color: #28618d;
+    font-style: italic;
+}
+
+/* HOVER */
+
+td {
+    transition: 0.2s;
+}
+
+td:hover {
+    filter: brightness(0.92);
+}
+
+/* SUBJECT HIGHLIGHT */
+
+.subject-cell {
+    cursor: pointer;
+}
+
+.subject-cell.selected {
+    outline: 3px solid #222;
+    outline-offset: -3px;
+    filter: brightness(0.85);
+}
+
+/* CURRENT DAY */
+
+.today {
+    outline: 4px solid #e09b21;
+    outline-offset: -4px;
+}
+
+.today-label {
+    display: block;
+    font-size: 10px;
+    color: #a35c00;
+    margin-top: 4px;
+}
+
+/* DEFINITIONS */
+
+.definition {
+    margin-top: 30px;
+}
+
+.definition table {
+    min-width: 600px;
+}
+
+.definition th {
+    background: #49338f;
+}
+
+.definition td {
+    background: #faf9ff;
+    text-align: left;
+}
+
+/* FOOTER */
+
+.footer {
+    text-align: center;
+    margin-top: 30px;
+    padding: 20px;
+    background: #f0edff;
+    border-top: 3px solid #5941a9;
+    border-radius: 8px;
+    color: #49338f;
+}
+
+.footer p {
+    margin: 5px;
+    font-size: 13px;
+}
+
+.footer h3 {
+    margin: 8px;
+    font-size: 22px;
+    font-style: italic;
+}
+
+/* BUTTONS */
+
+.buttons {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 20px auto;
+}
+
+button {
+    padding: 11px 20px;
+    border: none;
+    border-radius: 6px;
+    background: #5941a9;
+    color: white;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: #392675;
+    transform: translateY(-2px);
+}
+
+.clear-button {
+    background: #777;
+}
+
+.clear-button:hover {
+    background: #444;
+}
+
+/* DARK MODE */
+
+body.dark {
+    background: #171923;
+    color: #eee;
+}
+
+body.dark .container {
+    background: #242635;
+    color: #eee;
+}
+
+body.dark .college-header h1,
+body.dark .college-header h3,
+body.dark h2 {
+    color: #d3c5ff;
+}
+
+body.dark .college-header p {
+    color: #ccc;
+}
+
+body.dark .details,
+body.dark .footer {
+    background: #343047;
+    color: #eee;
+}
+
+body.dark .definition td {
+    background: #353646;
+    color: #eee;
+}
+
+body.dark .day {
+    background: #453b63;
+    color: white;
+}
+
+body.dark .break {
+    background: #454545;
+    color: white;
+}
+
+body.dark .lunch {
+    background: #66582d;
+    color: white;
+}
+
+body.dark .relax {
+    background: #30485d;
+    color: white;
+}
+
+/* MOBILE RESPONSIVE */
+
+@media screen and (max-width: 600px) {
+
+    body {
+        padding: 8px;
+    }
+
+    .container {
+        padding: 12px;
+    }
+
+    .college-header h1 {
+        font-size: 19px;
+    }
+
+    .details {
+        flex-direction: column;
+    }
+
+    button {
+        width: 100%;
+    }
+}
+
+/* PRINT DESIGN */
+
+@media print {
+
+    body {
+        background: white !important;
+        color: black !important;
+        padding: 0;
+    }
+
+    .container {
+        box-shadow: none;
+        padding: 5px;
+        max-width: 100%;
+        background: white !important;
+    }
+
+    .buttons {
+        display: none !important;
+    }
+
+    .table-wrapper {
+        overflow: visible;
+    }
+
+    table {
+        min-width: 0;
+    }
+
+    th, td {
+        padding: 8px 5px;
+        font-size: 10px;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+
+    .college-header h1 {
+        font-size: 20px;
+    }
+
+    .footer {
+        margin-top: 20px;
+    }
+
+    @page {
+        size: A3 landscape;
+        margin: 10mm;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container" id="timetable-content">
+
+    <!-- COLLEGE HEADER -->
+
+    <div class="college-header">
+
+        <h1>SASURIE COLLEGE OF ARTS & SCIENCE</h1>
+
+        <h3>VIJAYAMANGALAM, TIRUPUR</h3>
+
+        <p>CLASS TIME TABLE</p>
+
+    </div>
+
+    <!-- COURSE DETAILS -->
+
+    <div class="details">
+
+        <span>COURSE : II BSC IT</span>
+
+        <span>BATCH : 2025–2028</span>
+
+        <span>ACADEMIC YEAR : 2026–2027</span>
+
+    </div>
+
+    <h2>WEEKLY TIME TABLE</h2>
+
+    <!-- MAIN TIME TABLE -->
+
+    <div class="table-wrapper">
+
+    <table id="mainTable">
+
+        <tr>
+            <th rowspan="2">DAY</th>
+            <th>HOUR 1</th>
+            <th>HOUR 2</th>
+            <th rowspan="2">REFRESHMENT BREAK<br>10:30–10:45</th>
+            <th>HOUR 3</th>
+            <th>HOUR 4</th>
+            <th rowspan="2">LUNCH<br>12:15–1:15</th>
+            <th>HOUR 5</th>
+            <th rowspan="2">RELAXATION TIME<br>2:00–2:15</th>
+            <th>HOUR 6</th>
+            <th rowspan="2">BREAK<br>3:00–3:15</th>
+            <th>HOUR 7</th>
+        </tr>
+
+        <tr>
+            <th>9:00–9:45</th>
+            <th>9:45–10:30</th>
+            <th>10:45–11:30</th>
+            <th>11:30–12:15</th>
+            <th>1:15–2:00</th>
+            <th>2:15–3:00</th>
+            <th>3:15–4:00</th>
+        </tr>
+
+        <!-- MONDAY -->
+
+        <tr>
+            <td class="day">MONDAY</td>
+            <td class="os subject-cell">OS</td>
+            <td class="tamil subject-cell">TAMIL</td>
+            <td class="break">BREAK</td>
+            <td class="english subject-cell">ENGLISH</td>
+            <td class="web subject-cell">WEB</td>
+            <td class="lunch">LUNCH</td>
+            <td class="linux subject-cell">LINUX</td>
+            <td class="relax">RELAX</td>
+            <td class="iot subject-cell">IOT</td>
+            <td class="break">BREAK</td>
+            <td class="vac subject-cell">VAC</td>
+        </tr>
+
+        <!-- TUESDAY -->
+
+        <tr>
+            <td class="day">TUESDAY</td>
+            <td class="tamil subject-cell">TAMIL</td>
+            <td class="os subject-cell">OS</td>
+            <td class="break">BREAK</td>
+            <td class="english subject-cell">ENGLISH</td>
+            <td class="web-lab subject-cell">WEB-LAB</td>
+            <td class="lunch">LUNCH</td>
+            <td class="web-lab subject-cell">WEB-LAB</td>
+            <td class="relax">RELAX</td>
+            <td class="web-lab subject-cell">WEB-LAB</td>
+            <td class="break">BREAK</td>
+            <td class="vac subject-cell">VAC</td>
+        </tr>
+
+        <!-- WEDNESDAY -->
+
+        <tr>
+            <td class="day">WEDNESDAY</td>
+            <td class="linux-lab subject-cell">LINUX-LAB</td>
+            <td class="linux-lab subject-cell">LINUX-LAB</td>
+            <td class="break">BREAK</td>
+            <td class="linux subject-cell">LINUX</td>
+            <td class="iot subject-cell">IOT</td>
+            <td class="lunch">LUNCH</td>
+            <td class="tamil subject-cell">TAMIL</td>
+            <td class="relax">RELAX</td>
+            <td class="iot subject-cell">IOT</td>
+            <td class="break">BREAK</td>
+            <td class="vac subject-cell">VAC</td>
+        </tr>
+
+        <!-- THURSDAY -->
+
+        <tr>
+            <td class="day">THURSDAY</td>
+            <td class="os subject-cell">OS</td>
+            <td class="linux subject-cell">LINUX</td>
+            <td class="break">BREAK</td>
+            <td class="iot subject-cell">IOT</td>
+            <td class="linux subject-cell">LINUX</td>
+            <td class="lunch">LUNCH</td>
+            <td class="english subject-cell">ENGLISH</td>
+            <td class="relax">RELAX</td>
+            <td class="tamil subject-cell">TAMIL</td>
+            <td class="break">BREAK</td>
+            <td class="vac subject-cell">VAC</td>
+        </tr>
+
+        <!-- FRIDAY -->
+
+        <tr>
+            <td class="day">FRIDAY</td>
+            <td class="english subject-cell">ENGLISH</td>
+            <td class="os subject-cell">OS</td>
+            <td class="break">BREAK</td>
+            <td class="tamil subject-cell">TAMIL</td>
+            <td class="linux subject-cell">LINUX</td>
+            <td class="lunch">LUNCH</td>
+            <td class="iot subject-cell">IOT</td>
+            <td class="relax">RELAX</td>
+            <td class="tamil subject-cell">TAMIL</td>
+            <td class="break">BREAK</td>
+            <td class="vac subject-cell">VAC</td>
+        </tr>
+
+    </table>
+
+    </div>
+
+    <!-- SUBJECT DEFINITIONS -->
+
+    <div class="definition">
+
+        <h2>SUBJECT DETAILS</h2>
+
+        <div class="table-wrapper">
+
+        <table>
+
+            <tr>
+                <th>S.NO</th>
+                <th>SUBJECT</th>
+                <th>FULL FORM / DESCRIPTION</th>
+                <th>STAFF NAME</th>
+            </tr>
+
+            <tr>
+                <td>1</td>
+                <td>OS</td>
+                <td>Operating System</td>
+                <td>Mr. Arunraj Sir</td>
+            </tr>
+
+            <tr>
+                <td>2</td>
+                <td>IOT</td>
+                <td>Internet of Things</td>
+                <td>Mrs. Abirami Mam</td>
+            </tr>
+
+            <tr>
+                <td>3</td>
+                <td>WEB</td>
+                <td>Web Application Development</td>
+                <td>Mr. Jagadeesan Sir</td>
+            </tr>
+
+            <tr>
+                <td>4</td>
+                <td>WEB-LAB</td>
+                <td>Web Application Development Lab</td>
+                <td>Mr. Jagadeesan Sir</td>
+            </tr>
+
+            <tr>
+                <td>5</td>
+                <td>LINUX</td>
+                <td>Linux</td>
+                <td>Mr. Arunraj Sir</td>
+            </tr>
+
+            <tr>
+                <td>6</td>
+                <td>LINUX-LAB</td>
+                <td>Linux and Shell Programming Lab</td>
+                <td>Mr. Arunraj Sir</td>
+            </tr>
+
+            <tr>
+                <td>7</td>
+                <td>TAMIL</td>
+                <td>Tamil Language</td>
+                <td>Mrs. Latha Mam</td>
+            </tr>
+
+            <tr>
+                <td>8</td>
+                <td>ENGLISH</td>
+                <td>English Language</td>
+                <td>Mrs. Krishnapriya Mam</td>
+            </tr>
+
+            <tr>
+                <td>9</td>
+                <td>VAC</td>
+                <td>Value Added Course</td>
+                <td>—</td>
+            </tr>
+
+        </table>
+
+        </div>
+
+    </div>
+
+    <!-- FOOTER -->
+
+    <footer class="footer">
+
+        <p>Designed & Developed By</p>
+
+        <h3>Abirami</h3>
+
+        <p>II BSC IT | 2025–2028</p>
+
+        <p>© 2026 All Rights Reserved</p>
+
+    </footer>
+
+</div>
+
+<!-- BUTTONS -->
+
+<div class="buttons">
+
+    <button onclick="toggleDarkMode()">
+        🌙 Dark Mode
+    </button>
+
+    <button onclick="window.print()">
+        🖨 Print Timetable
+    </button>
+
+    <button onclick="downloadPDF()">
+        📄 Download PDF
+    </button>
+
+    <button class="clear-button" onclick="clearHighlight()">
+        Clear Highlight
+    </button>
+
+</div>
+
+<script>
+
+/* DARK MODE */
+
+function toggleDarkMode() {
+
+    document.body.classList.toggle("dark");
+
+    let button = document.querySelector(".buttons button");
+
+    if (document.body.classList.contains("dark")) {
+        button.innerHTML = "☀ Light Mode";
+    } else {
+        button.innerHTML = "🌙 Dark Mode";
+    }
+
+}
+
+
+/* SUBJECT HIGHLIGHT */
+
+const subjectCells = document.querySelectorAll(".subject-cell");
+
+subjectCells.forEach(function(cell) {
+
+    cell.addEventListener("click", function() {
+
+        let subject = this.textContent.trim();
+
+        clearHighlight();
+
+        subjectCells.forEach(function(item) {
+
+            if (item.textContent.trim() === subject) {
+                item.classList.add("selected");
+            }
+
+        });
+
+    });
+
+});
+
+
+/* CLEAR HIGHLIGHT */
+
+function clearHighlight() {
+
+    subjectCells.forEach(function(cell) {
+        cell.classList.remove("selected");
+    });
+
+}
+
+
+/* CURRENT DAY HIGHLIGHT */
+
+function highlightToday() {
+
+    const days = [
+        "SUNDAY",
+        "MONDAY",
+        "TUESDAY",
+        "WEDNESDAY",
+        "THURSDAY",
+        "FRIDAY",
+        "SATURDAY"
+    ];
+
+    let today = days[new Date().getDay()];
+
+    let rows = document.querySelectorAll("#mainTable tr");
+
+    rows.forEach(function(row) {
+
+        let dayCell = row.querySelector(".day");
+
+        if (dayCell) {
+
+            let dayName = dayCell.textContent.trim();
+
+            if (dayName === today) {
+
+                dayCell.classList.add("today");
+
+                dayCell.innerHTML =
+                    today + '<span class="today-label">TODAY</span>';
+
+            }
+
+        }
+
+    });
+
+}
+
+highlightToday();
+
+
+/* DOWNLOAD PDF */
+
+function downloadPDF() {
+
+    const element = document.getElementById("timetable-content");
+
+    if (typeof html2pdf === "undefined") {
+
+        alert("PDF library could not load. Please check your internet connection or use Print > Save as PDF.");
+
+        return;
+
+    }
+
+    clearHighlight();
+
+    const options = {
+        margin: 5,
+        filename: "II_BSC_IT_Timetable.pdf",
+
+        image: {
+            type: "jpeg",
+            quality: 0.98
+        },
+
+        html2canvas: {
+            scale: 2,
+            useCORS: true
+        },
+
+        jsPDF: {
+            unit: "mm",
+            format: "a3",
+            orientation: "landscape"
+        }
+    };
+
+    html2pdf().set(options).from(element).save();
+
+}
+
+</script>
+
+</body>
+</html>
